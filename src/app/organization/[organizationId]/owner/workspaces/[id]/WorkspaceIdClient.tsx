@@ -43,6 +43,22 @@ interface WorkspaceIdProps {
   organizationId: string;
 }
 
+
+export interface MemberUser {
+  _id: string;
+  name: string;
+  email: string;
+  profile_image?: string;
+}
+
+export interface OrganizationMember {
+  _id: string;
+  organizationId: string;
+  user: MemberUser[];
+  role: "organization-owner" | "organization-admin" | "project-manager" | "team-lead" | "developer" | "tester";
+  status: "active" | "inActive";
+}
+
 const WorkspaceIdClient = ({id, organizationId}: WorkspaceIdProps) => {
   const { state, dispatch } = useManageReducer();
   const {
@@ -55,7 +71,7 @@ const WorkspaceIdClient = ({id, organizationId}: WorkspaceIdProps) => {
 
   const { data: membersData } = useGetOrganizationAllMembers(organizationId);
   const filteredMember = membersData?.data?.filter(
-    (member) =>
+    (member:OrganizationMember) =>
       member.role !== "organization-admin" && member.status !== "inActive",
   );
   const { data, isLoading, isError, error, refetch, isFetching } =

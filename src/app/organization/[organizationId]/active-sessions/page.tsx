@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { useGetActiveSession } from "@/hooks/useUserHooks";
 
 import {
@@ -28,6 +28,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Separator } from "@/components/ui/separator";
+import { isAfter } from "date-fns";
 
 interface Session {
   _id: string;
@@ -129,13 +130,15 @@ const ActiveSessions = () => {
   const sessions: Session[] = activeSessionData?.data ?? [];
 
   // Only show non-revoked and non-expired sessions.
-  const activeSessions = useMemo(() => {
-    return sessions.filter(
-      (session) =>
-        !session.isRevoked &&
-        new Date(session.expiresAt).getTime() > Date.now()
-    );
-  }, [sessions]);
+  const [currentDate] = useState(() => new Date());
+
+const activeSessions = useMemo(() => {
+  return sessions.filter(
+    (session) =>
+      !session.isRevoked &&
+      isAfter(new Date(session.expiresAt), currentDate)
+  );
+}, [sessions, currentDate]);
 
   // Identify the current browser session.
   const currentSession = activeSessions.find(

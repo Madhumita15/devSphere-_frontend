@@ -11,7 +11,6 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  Eye,
   RefreshCw,
   Ban,
   Mail,
@@ -24,6 +23,22 @@ import {
 
 interface Props {
   organizationId: string;
+}
+
+export interface OrganizationInvitation {
+  _id: string;
+  organizationId: string;
+  email: string;
+  role:
+    | "organizzation-owner"
+    | "organizzation-admin"
+    | "project-manager"
+    | "team-lead"
+    | "developer"
+    | "tester";
+  status: "pending" | "accepted" | "expired" | "revoked";
+  createdAt: string;
+  expiresAt: string;
 }
 
 const OrganizationInvitationTable = ({ organizationId }: Props) => {
@@ -75,9 +90,8 @@ const OrganizationInvitationTable = ({ organizationId }: Props) => {
 
   // Error state
   if (isError) {
-    const errorMessage =
-      error ||
-      "Something went wrong while fetching invitations.";
+  
+      
 
     return (
       <div className="rounded-xl border border-destructive/20 bg-destructive/5 p-6">
@@ -92,7 +106,7 @@ const OrganizationInvitationTable = ({ organizationId }: Props) => {
             </h3>
 
             <p className="text-sm text-muted-foreground break-all">
-              {errorMessage}
+              {error.message || "Something went wrong while fetching invitations."}
             </p>
           </div>
         </div>
@@ -157,14 +171,14 @@ const OrganizationInvitationTable = ({ organizationId }: Props) => {
 
             <TableBody>
               {invitations.length > 0 ? (
-                invitations.map((invitation: any) => (
+                invitations.map((invitation: OrganizationInvitation) => (
                   <TableRow
                     key={invitation._id}
                     className="border-border transition-colors hover:bg-accent/40"
                   >
                     {/* Member */}
                     <TableCell>
-                      <div className="flex items-center gap-3 min-w-[200px]">
+                      <div className="flex items-center gap-3 min-w-50">
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 border border-primary/15">
                           <Mail size={17} className="text-primary" />
                         </div>

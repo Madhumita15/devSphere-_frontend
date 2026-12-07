@@ -190,21 +190,19 @@ const UpdateProfileDialog = ({
   };
 
   // Add skill
-  const handleAddSkill = (field: {
-    value: string[];
-    onChange: (value: string[]) => void;
-  }) => {
-    const skill = skillInput.trim();
+ const handleAddSkill = (field: {
+   value: (string | undefined)[] | undefined;
+  onChange: (value: (string | undefined)[]) => void;
+}) => {
+  const skill = skillInput.trim();
 
-    if (
-      !skill ||
-      field.value.some((item) => item.toLowerCase() === skill.toLowerCase())
-    )
-      return;
+  if (!skill) return;
 
-    field.onChange([...field.value, skill]);
-    setSkillInput("");
-  };
+  if (field.value && field.value.includes(skill)) return;
+
+  field.onChange([...field.value as string[], skill]);
+  setSkillInput("");
+};
 
   return (
     <Dialog
@@ -365,6 +363,7 @@ const UpdateProfileDialog = ({
               <Controller
                 name="skills"
                 control={control}
+                 defaultValue={[]}
                 render={({ field }) => (
                   <>
                     <div className="flex gap-2">
@@ -379,10 +378,9 @@ const UpdateProfileDialog = ({
                           }
                         }}
                       />
-                      <Button disabled={isPending}
+                      <Button disabled={isPending || !skillInput.trim()}
                         type="button"
                         size="icon"
-                        disabled={!skillInput.trim()}
                         onClick={() => handleAddSkill(field)}
                       >
                         <Plus className="size-4" />
@@ -401,7 +399,7 @@ const UpdateProfileDialog = ({
                               type="button"
                               onClick={() =>
                                 field.onChange(
-                                  field.value.filter((item) => item !== skill),
+                                 field.value && field.value.filter((item) => item !== skill),
                                 )
                               }
                               className="cursor-pointer"

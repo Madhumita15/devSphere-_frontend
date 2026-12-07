@@ -6,7 +6,6 @@ import { useGetMyTeams } from "@/hooks/useOrganizationProjectMemberHooks";
 
 import {
   AlertCircle,
-  ArrowRight,
   CalendarDays,
   FolderKanban,
   RefreshCw,
@@ -62,7 +61,6 @@ const Teams = () => {
     organizationId: string;
     workspaceId: string;
   }>();
-  const {isPending:statusIsPending, mutateAsync: statusMutate } = useUpdateStatusTask()
 
   const {
     data: myTeamsData,

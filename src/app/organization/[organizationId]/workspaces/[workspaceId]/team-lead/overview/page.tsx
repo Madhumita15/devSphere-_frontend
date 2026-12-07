@@ -632,16 +632,16 @@ const Overview = () => {
                     <TableBody>
                       {dashboard.pendingRecentBugs.map((bug) => (
                         <TableRow key={bug._id}>
-                          <TableCell className="min-w-[140px]">
+                          <TableCell className="min-w-35">
                             <p className="font-medium">
                               {bug.title}
                             </p>
-                            <p className="mt-1 max-w-[160px] truncate text-xs text-muted-foreground">
+                            <p className="mt-1 max-w-40 truncate text-xs text-muted-foreground">
                               {bug.description}
                             </p>
                           </TableCell>
 
-                          <TableCell className="min-w-[130px]">
+                          <TableCell className="min-w-32.5">
                             <p className="text-sm">
                               {bug.task?.title ?? "N/A"}
                             </p>
@@ -697,16 +697,16 @@ const Overview = () => {
                     <TableBody>
                       {dashboard.recentInReviewTasks.map((task) => (
                         <TableRow key={task._id}>
-                          <TableCell className="min-w-[140px]">
+                          <TableCell className="min-w-35">
                             <p className="font-medium">
                               {task.title}
                             </p>
-                            <p className="mt-1 max-w-[160px] truncate text-xs text-muted-foreground">
+                            <p className="mt-1 max-w-40 truncate text-xs text-muted-foreground">
                               {task.description}
                             </p>
                           </TableCell>
 
-                          <TableCell className="min-w-[130px]">
+                          <TableCell className="min-w-32.5">
                             <div className="flex items-center gap-2">
                               <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
                                 {task.developer?.name
@@ -776,13 +776,13 @@ const Overview = () => {
                 <TableBody>
                   {dashboard.recentTasks.map((task) => (
                     <TableRow key={task._id}>
-                      <TableCell className="min-w-[180px]">
+                      <TableCell className="min-w-45">
                         <p className="font-medium">
                           {task.title}
                         </p>
                       </TableCell>
 
-                      <TableCell className="min-w-[120px]">
+                      <TableCell className="min-w-30">
                         <span className="text-sm text-muted-foreground">
                           {task.developer?.name ?? "Developer"}
                         </span>
@@ -852,13 +852,13 @@ const Overview = () => {
                 <TableBody>
                   {dashboard.recentProjects.map((project) => (
                     <TableRow key={project._id}>
-                      <TableCell className="min-w-[200px]">
+                      <TableCell className="min-w-50">
                         <div className="space-y-1">
                           <p className="font-medium">
                             {project.name}
                           </p>
 
-                          <p className="max-w-[220px] truncate text-xs text-muted-foreground">
+                          <p className="max-w-55 truncate text-xs text-muted-foreground">
                             {project.description}
                           </p>
                         </div>

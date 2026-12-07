@@ -6,7 +6,6 @@ import {
   useUpdateOrganizationStatus,
 } from "@/hooks/useOrganizationHooks";
 import { useParams, useRouter } from "next/navigation";
-
 import {
   Building2,
   CalendarDays,
@@ -21,7 +20,6 @@ import {
   Settings2,
   Info,
 } from "lucide-react";
-
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -29,7 +27,6 @@ import Image from "next/image";
 import { useManageReducer } from "@/hooks/useManageReducer";
 import OrganizationUpdationDialog from "@/components/organization/OrganizationUpdationDialog";
 import { useGetOrganizationAllMembers } from "@/hooks/useOrganizationMemberHooks";
-import { useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -47,6 +44,22 @@ import {
 } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
+export interface MemberUser {
+  _id: string;
+  name: string;
+  email: string;
+  profile_image?: string;
+}
+
+export interface OrganizationMember {
+  _id: string;
+  organizationId: string;
+  userId:string;
+  user: MemberUser[];
+  role: "organization-owner" | "organization-admin" | "project-manager" | "team-lead" | "developer" | "tester";
+  status: "active" | "inActive";
+}
+
 const OrganizationSettings = () => {
   const { organizationId } = useParams<{ organizationId: string }>();
   const { state, dispatch } = useManageReducer();
@@ -63,12 +76,12 @@ const OrganizationSettings = () => {
   const members = memberData?.data || [];
 
   const eligibleMembers = members.filter(
-    (member: any) =>
+    (member: OrganizationMember) =>
       member.status === "active" && member.role !== "organization-owner",
   );
 
   const selectedMember = eligibleMembers.find(
-    (member: any) => member.userId === state.selectedMemberId,
+    (member: OrganizationMember) => member.userId === state.selectedMemberId,
   );
 
   const selectedUser = selectedMember?.user?.[0];
@@ -535,7 +548,7 @@ const OrganizationSettings = () => {
                     onValueChange={(value) => (
                       dispatch({
                         type: "SET_SELECTED_MEMBER_ID",
-                        payload: value,
+                        payload: value as string,
                       }))
                     }
                   >
@@ -545,7 +558,7 @@ const OrganizationSettings = () => {
 
                     <SelectContent>
                       {eligibleMembers.length > 0 ? (
-                        eligibleMembers.map((member: any) => {
+                        eligibleMembers.map((member: OrganizationMember) => {
                           const user = member.user?.[0];
 
                           return (

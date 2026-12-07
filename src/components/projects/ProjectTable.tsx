@@ -41,6 +41,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProjectTablePropsInterface } from "@/typescript/interface/OrganizationProject.interface";
 import { useRouter } from "next/navigation";
+import { ProjectStatusType } from "@/typescript/types/project.type";
 
 type ProjectStatus =
   | "planning"
@@ -64,6 +65,13 @@ interface Project {
     name: string;
   };
 }
+
+type ProjectDateStatusType =
+  | "planning"
+  | "active"
+  | "on-hold"
+  | "cancelled"
+  | "completed";
 
 const priorityStyles: Record<ProjectPriority, string> = {
   low: "border-muted-foreground/30 bg-muted text-muted-foreground",
@@ -325,7 +333,7 @@ const ProjectTable = ({
                     value={project.status || statusIsPending}
                     onValueChange={async (value) => {
                       await statusMutateAsync({
-                        status: value,
+                        status: value as ProjectStatusType,
                         organizationId,
                         workspaceId,
                         projectId: project._id,

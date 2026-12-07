@@ -41,6 +41,21 @@ import {
 import { useManageReducer } from "@/hooks/useManageReducer";
 import OrganizationMemberDialog from "@/components/members/OrganizationMemberDialog";
 
+export interface MemberUser {
+  _id: string;
+  name: string;
+  email: string;
+  profile_image?: string;
+}
+
+export interface OrganizationMember {
+  _id: string;
+  organizationId: string;
+  user: MemberUser[];
+  role: "organization-owner" | "organization-admin" | "project-manager" | "team-lead" | "developer" | "tester";
+  status: "active" | "inActive";
+}
+
 const roles = [
   "project-manager",
   "developer",
@@ -153,7 +168,7 @@ const Members = () => {
 
         {/* Loading State */}
         {isLoading ? (
-          <div className="flex min-h-[280px] flex-col items-center justify-center gap-3">
+          <div className="flex min-h-70 flex-col items-center justify-center gap-3">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
             <p className="text-sm text-muted-foreground">
               Loading organization members...
@@ -161,7 +176,7 @@ const Members = () => {
           </div>
         ) : isError ? (
           /* Error State */
-          <div className="flex min-h-[280px] flex-col items-center justify-center gap-3 px-5 text-center">
+          <div className="flex min-h-70 flex-col items-center justify-center gap-3 px-5 text-center">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10">
               <UserX className="h-6 w-6 text-destructive" />
             </div>
@@ -175,7 +190,7 @@ const Members = () => {
           </div>
         ) : members.length === 0 ? (
           /* Empty State */
-          <div className="flex min-h-[280px] flex-col items-center justify-center gap-3 px-5 text-center">
+          <div className="flex min-h-70 flex-col items-center justify-center gap-3 px-5 text-center">
             <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
               <Users className="h-7 w-7 text-primary" />
             </div>
@@ -206,7 +221,7 @@ const Members = () => {
               </TableHeader>
 
               <TableBody>
-                {members.map((member) => {
+                {members.map((member:OrganizationMember) => {
                   const user = member.user?.[0];
                   const isActive = member.status === "active";
 
@@ -227,7 +242,7 @@ const Members = () => {
                             <AvatarFallback className="bg-primary/10 font-semibold text-primary">
                               {user?.name
                                 ?.split(" ")
-                                .map((name: string[]) => name[0])
+                                .map((name: string) => name[0])
                                 .slice(0, 2)
                                 .join("")
                                 .toUpperCase() || "U"}
@@ -264,12 +279,12 @@ const Members = () => {
                             handleMemberRole({
                               organizationId: member.organizationId,
                               memberId: member._id,
-                              role: value,
+                              role: value as string,
                             })
                           }
                           value={member.role}
                         >
-                          <SelectTrigger className="h-9 w-[175px] cursor-pointer border-border bg-background text-xs capitalize focus:ring-primary">
+                          <SelectTrigger className="h-9 w-43.75 cursor-pointer border-border bg-background text-xs capitalize focus:ring-primary">
                             <SelectValue placeholder="Select role" />
                           </SelectTrigger>
 

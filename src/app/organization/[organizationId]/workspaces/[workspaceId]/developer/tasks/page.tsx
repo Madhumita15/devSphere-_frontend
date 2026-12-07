@@ -61,16 +61,6 @@ interface DeveloperTask {
   };
 }
 
-const statusStyles: Record<TaskStatus, string> = {
-  todo: "bg-slate-500/10 text-slate-500 border-slate-500/20",
-  "in-progress": "bg-blue-500/10 text-blue-500 border-blue-500/20",
-  "in-review": "bg-purple-500/10 text-purple-500 border-purple-500/20",
-  "changes-requested": "bg-orange-500/10 text-orange-500 border-orange-500/20",
-  testing: "bg-amber-500/10 text-amber-600 border-amber-500/20",
-  completed: "bg-green-500/10 text-green-600 border-green-500/20",
-  "on-hold": "bg-red-500/10 text-red-500 border-red-500/20",
-};
-
 const priorityStyles = {
   low: "text-slate-500 bg-slate-500/10",
   medium: "text-blue-500 bg-blue-500/10",
@@ -123,25 +113,6 @@ const Task = () => {
     [tasks],
   );
 
-  const getAvailableStatuses = (status: TaskStatus): TaskStatus[] => {
-    switch (status) {
-      case "todo":
-      case "changes-requested":
-        return ["in-progress"];
-
-      case "in-progress":
-        return ["in-progress", "in-review"];
-
-      case "in-review":
-      case "testing":
-      case "completed":
-      case "on-hold":
-        return [status];
-
-      default:
-        return [status];
-    }
-  };
 
   const handleStatusChange = (task: DeveloperTask, value: TaskStatus) => {
     if (value === task.status) return;

@@ -161,7 +161,7 @@ const InvitationPage = () => {
     <main className="min-h-screen bg-background text-foreground">
       {/* Full Width Navbar */}
       <header className="w-full border-b border-border bg-background">
-        <div className="mx-auto flex max-w-[1500px] shrink-0 items-center justify-between px-5 py-5 sm:px-8 lg:px-12">
+        <div className="mx-auto flex max-w-375 shrink-0 items-center justify-between px-5 py-5 sm:px-8 lg:px-12">
           <Link href="/" className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl">
               <Image
@@ -194,7 +194,7 @@ const InvitationPage = () => {
       </header>
 
       {/* Main Content */}
-      <section className="mx-auto max-w-[1500px] px-5 py-12 sm:px-8 sm:py-16 lg:px-12">
+      <section className="mx-auto max-w-375 px-5 py-12 sm:px-8 sm:py-16 lg:px-12">
         {/* Page Heading */}
         <div className="mb-10 text-center">
           <div className="mx-auto mb-5 flex size-14 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10">
@@ -218,7 +218,7 @@ const InvitationPage = () => {
         {/* Left Image + Right Details */}
         <div className="grid items-stretch gap-7 lg:grid-cols-2 lg:gap-10">
           {/* LEFT SIDE - Organization Image */}
-          <div className="relative min-h-[380px] overflow-hidden rounded-3xl border border-border bg-muted sm:min-h-[500px] lg:min-h-[620px]">
+          <div className="relative min-h-95 overflow-hidden rounded-3xl border border-border bg-muted sm:min-h-125 lg:min-h-155">
             {organization.organization_logo ? (
               <Image
                 src={organization.organization_logo}
@@ -235,7 +235,7 @@ const InvitationPage = () => {
             )}
 
             {/* Image Overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/5" />
+            <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/20 to-black/5" />
 
             {/* Organization Image Content */}
             <div className="absolute inset-x-0 bottom-0 p-7 text-white sm:p-10">

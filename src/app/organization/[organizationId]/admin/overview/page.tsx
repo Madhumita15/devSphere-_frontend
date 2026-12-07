@@ -5,9 +5,7 @@ import React from "react";
 import { useParams } from "next/navigation";
 import {
   Activity,
-  ArrowUpRight,
   Building2,
-  CalendarDays,
   CheckCircle2,
   Clock3,
   FolderKanban,

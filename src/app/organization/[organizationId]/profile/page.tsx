@@ -28,6 +28,23 @@ import Image from "next/image";
 import { useManageReducer } from "@/hooks/useManageReducer";
 import UpdateProfileDialog from "@/components/user/UpdateProfileDialog";
 
+
+export interface UserExperience {
+  _id?: string;
+  designation: string;
+  company: string;
+  startDate: string;
+  currentlyWorking: boolean;
+}
+
+export interface MemberUser {
+  _id: string;
+  name: string;
+  email: string;
+  profile_image?: string;
+  experience?: UserExperience[];
+}
+
 const Profile = () => {
   const {state, dispatch} = useManageReducer()
   const {
@@ -302,7 +319,7 @@ const Profile = () => {
             <div className="rounded-xl border border-border bg-card p-5">
               {user.skills?.length > 0 ? (
                 <div className="flex flex-wrap gap-2">
-                  {user.skills.map((skill, index) => (
+                  {user.skills.map((skill:string, index:string) => (
                     <Badge
                       key={`${skill}-${index}`}
                       variant="secondary"
@@ -335,14 +352,14 @@ const Profile = () => {
             <div className="rounded-xl border border-border bg-card p-5">
               {user.experience?.length > 0 ? (
                 <div className="space-y-6">
-                  {user.experience.map((item, index) => (
+                  {user.experience.map((item: UserExperience, index: number) => (
                     <div key={item._id || index} className="relative pl-8">
                       <div className="absolute left-0 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-primary/10">
                         <BriefcaseBusiness className="h-3.5 w-3.5 text-primary" />
                       </div>
 
                       {index !== user.experience.length - 1 && (
-                        <div className="absolute bottom-[-24px] left-3 top-8 w-px bg-border" />
+                        <div className="absolute -bottom-6 left-3 top-8 w-px bg-border" />
                       )}
 
                       <div className="space-y-2">

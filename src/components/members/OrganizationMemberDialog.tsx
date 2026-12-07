@@ -35,6 +35,14 @@ import { OrganizationInvitationDialogInterface } from "@/typescript/interface/or
 
 
 
+export interface UserExperience {
+  _id?: string;
+  position?: string;
+  title?: string;
+  company?: string;
+  description?: string;
+}
+
 
 const OrganizationMemberDialog:React.FC<OrganizationInvitationDialogInterface> = ({
   state,
@@ -265,7 +273,7 @@ const OrganizationMemberDialog:React.FC<OrganizationInvitationDialogInterface> =
 
               {user.skills?.length > 0 ? (
                 <div className="flex flex-wrap gap-2">
-                  {user.skills.map((skill, index) => (
+                  {user.skills.map((skill:string, index:string) => (
                     <Badge
                       key={index}
                       variant="secondary"
@@ -293,7 +301,7 @@ const OrganizationMemberDialog:React.FC<OrganizationInvitationDialogInterface> =
 
               {user.experience?.length > 0 ? (
                 <div className="space-y-3">
-                  {user.experience.map((item, index) => (
+                  {user.experience.map((item:UserExperience, index:number) => (
                     <div
                       key={index}
                       className="rounded-lg border border-border bg-background p-4"

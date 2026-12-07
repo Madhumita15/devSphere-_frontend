@@ -20,12 +20,8 @@ import {
   LogOut,
   Settings,
   ListTodo,
-  ChartNoAxesCombined,
-  MessageCircle,
-  Bell,
   ClipboardList,
   Bug,
-  ShieldCheck,
   ClipboardCheck,
   BugIcon,
 } from "lucide-react";

@@ -35,7 +35,7 @@ const Onboarding = () => {
       <div className="pointer-events-none absolute -left-40 -top-40 h-96 w-96 rounded-full bg-primary/10 blur-[120px]" />
       <div className="pointer-events-none absolute -bottom-40 -right-40 h-96 w-96 rounded-full bg-cyan-500/10 blur-[120px]" />
 
-      <div className="relative mx-auto flex h-full max-w-[1440px] flex-col px-5 py-4 sm:px-8 lg:px-12">
+      <div className="relative mx-auto flex h-full max-w-360 flex-col px-5 py-4 sm:px-8 lg:px-12">
         {/* Navbar */}
         <header className="flex items-center justify-between">
           <div className="flex items-center gap-3">
