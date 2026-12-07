@@ -1,3 +1,7 @@
+import { ManageActionType } from "@/reducer/manageReducer";
+import { Dispatch } from "react";
+import { reducerInitialStateInterface } from "./reducer.interface";
+
 export interface OrganizationInterface {
   _id: string;
   name: string;
@@ -19,4 +23,15 @@ export interface InvitationInterface {
   createdAt: string;
   organizations: OrganizationInterface[];
   users: InviterInterface[];
+  organizationId: string;
 }
+
+
+export interface OrganizationInvitationDialogInterface{
+    organizationId: string;
+    dispatch:Dispatch<ManageActionType>;
+    state: reducerInitialStateInterface;
+
+}
+
+

@@ -33,7 +33,7 @@ const DynamicInput = <T extends FieldValues>({
         )}
       </Label>
 
-      {type === "text" || isPassword ? (
+      {(type === "text" || type === "email" ) || isPassword ? (
         <div className="relative">
           {Icon && (
             <Icon className="absolute left-3 top-1/2 z-10 h-5 w-5 -translate-y-1/2 text-muted-foreground" />

@@ -23,7 +23,7 @@ import { useRouter } from "next/navigation";
 import { verifyEmail } from "@/store/slices/auth.slice";
 import { Spinner } from "@/components/ui/spinner";
 import ThemeToggle from "@/components/ThemeToggle";
-import { OrganizationMemberInterface } from "@/typescript/interface/organizationMember.function";
+import { OrganizationMemberInterface } from "@/typescript/interface/organizationMember.interface";
 
 const VerifyEmail = () => {
   const { loading } = useAppSeletor((state) => state.auth);
@@ -56,6 +56,7 @@ const VerifyEmail = () => {
           email: "",
           otp: "",
         });
+        console.log("response from verify email", response);
         if (response.isOnboardingRequired) {
           router.push("/onboardingPage");
         } else {

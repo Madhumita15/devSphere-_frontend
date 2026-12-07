@@ -5,6 +5,12 @@ export type RegisterType = {
     phone: string,
 }
 
+export type UserType = {
+    name: string,
+    bio: string,
+    phone: string,
+}
+
 
 export type RegisterFormType = {
     name: string,

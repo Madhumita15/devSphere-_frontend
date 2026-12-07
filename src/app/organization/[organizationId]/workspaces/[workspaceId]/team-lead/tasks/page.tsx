@@ -1,0 +1,40 @@
+import { Suspense } from "react";
+import TaskByClient from "./TaskByClient";
+
+interface PageProps {
+  params: Promise<{
+    workspaceId: string;
+    organizationId: string;
+  }>;
+}
+
+// This component accesses the runtime route parameters.
+const WorkspaceContent = async ({ params }: PageProps) => {
+  const { workspaceId, organizationId } = await params;
+
+  return (
+    <TaskByClient
+      workspaceId={workspaceId}
+      organizationId={organizationId}
+    />
+  );
+};
+
+// Keep the page itself synchronous.
+const Page = ({ params }: PageProps) => {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[300px] items-center justify-center">
+          <p className="text-sm text-muted-foreground">
+            Loading teams...
+          </p>
+        </div>
+      }
+    >
+      <WorkspaceContent params={params} />
+    </Suspense>
+  );
+};
+
+export default Page;

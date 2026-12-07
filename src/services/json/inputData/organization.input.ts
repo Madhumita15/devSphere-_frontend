@@ -9,7 +9,7 @@ export const organizationInputData:InputType<OrganizationCreationType>[] = [
     label: "Name",
     type: "text",
     required: true,
-    placeholder: "Enter your name",
+    placeholder: "Enter your organization name",
     icon: UserRound
   },
   {
@@ -17,6 +17,6 @@ export const organizationInputData:InputType<OrganizationCreationType>[] = [
     label: "Description",
     type: "textarea",
     required: true,
-    placeholder: "Enter your email",
+    placeholder: "Enter your organization description briefly",
   },
 ]

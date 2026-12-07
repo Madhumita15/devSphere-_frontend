@@ -23,7 +23,7 @@ import { login } from "@/store/slices/auth.slice";
 import { toast } from "sonner";
 import { Spinner } from "@/components/ui/spinner";
 import ThemeToggle from "@/components/ThemeToggle";
-import { OrganizationMemberInterface } from "@/typescript/interface/organizationMember.function";
+import { OrganizationMemberInterface } from "@/typescript/interface/organizationMember.interface";
 
 const Login = () => {
   const { loading } = useAppSeletor((state) => state.auth);
@@ -47,9 +47,9 @@ const Login = () => {
     try {
       const response = await dispatch(login({ data })).unwrap();
       let organizationId;
-      response?.memberShips?.forEach((member: OrganizationMemberInterface)=> {
-        organizationId= member.organizationId
-      })
+      response?.memberShips?.forEach((member: OrganizationMemberInterface) => {
+        organizationId = member.organizationId;
+      });
       if (response.success === true) {
         toast.success(response.message);
         reset({
@@ -59,7 +59,7 @@ const Login = () => {
         if (response.isOnboardingRequired) {
           router.push("/onboardingPage");
         } else {
-         router.push(`/organization/${organizationId}/overview`)
+          router.push(`/organization/${organizationId}/overview`);
         }
       }
     } catch (error) {

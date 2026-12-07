@@ -10,6 +10,7 @@ import { deleteCookie, getCookie, setCookie } from "cookies-next";
 // const role = getCookie("role") as string ?? null
 const accessToken = getCookie("accessToken") as string ?? null
 const user = getCookie("user") ? JSON.parse(getCookie("user") as string) : null
+console.log("accessToken", accessToken)
 
 
 const initialState: InitialStateInterface = {
@@ -18,12 +19,14 @@ const initialState: InitialStateInterface = {
     register: null,
     logout: null,
     verifyEmail: null,
+    logoutAll: null
   },
   loading: {
     login: false,
     register: false,
     logout: false,
     verifyEmail: false,
+    logoutAll: false
   },
   user: user,
   accessToken: accessToken,
@@ -89,6 +92,19 @@ export const logout = createAsyncThunk(
   },
 );
 
+
+export const logoutAll = createAsyncThunk(
+  "auth/logout/all",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await axiosInstance.post(`${ENDPOINT.auth.logoutAll}`);
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(getErrorMessage(error));
+    }
+  },
+);
+
 const authSlice = createSlice({
   name: "/auth/slice",
   initialState,
@@ -118,14 +134,16 @@ const authSlice = createSlice({
         // setCookie("role", action.payload.data.role, {
         //   maxAge: 30 * 24 * 60 * 60 * 1000,
         // });
+        state.accessToken = action.payload.accessToken
+        state.user = action.payload.data
         setCookie("accessToken", action.payload.accessToken, {
-          maxAge: 7 * 24 * 60 * 60 * 1000,
+          maxAge: 7 * 24 * 60 * 60,
         });
         setCookie("refreshToken", action.payload.refreshToken, {
-          maxAge: 30 * 24 * 60 * 60 * 1000,
+          maxAge: 30 * 24 * 60 * 60,
         });
         setCookie("user", JSON.stringify(action.payload.data), {
-          maxAge: 30 * 24 * 60 * 60 * 1000,
+          maxAge: 30 * 24 * 60 * 60,
         });
       })
       .addCase(verifyEmail.rejected, (state, action) => {
@@ -140,17 +158,19 @@ const authSlice = createSlice({
       .addCase(login.fulfilled, (state, action) => {
         state.loading.login = false;
         state.error.login = null;
+        state.accessToken = action.payload.accessToken
+        state.user = action.payload.data
         // setCookie("role", action.payload.data.role, {
         //   maxAge: 30 * 24 * 60 * 60 * 1000,
         // });
         setCookie("accessToken", action.payload.accessToken, {
-          maxAge: 7 * 24 * 60 * 60 * 1000,
+          maxAge: 7 * 24 * 60 * 60,
         });
         setCookie("refreshToken", action.payload.refreshToken, {
-          maxAge: 30 * 24 * 60 * 60 * 1000,
+          maxAge: 30 * 24 * 60 * 60,
         });
         setCookie("user", JSON.stringify(action.payload.data), {
-          maxAge: 30 * 24 * 60 * 60 * 1000,
+          maxAge: 30 * 24 * 60 * 60,
         });
       })
       .addCase(login.rejected, (state, action) => {
@@ -165,6 +185,8 @@ const authSlice = createSlice({
       .addCase(logout.fulfilled, (state) => {
         state.loading.logout = false;
         state.error.logout = null;
+        state.user = null
+        state.accessToken = null
         // deleteCookie("role");
         deleteCookie("user");
         deleteCookie("accessToken");
@@ -173,6 +195,25 @@ const authSlice = createSlice({
       .addCase(logout.rejected, (state, action) => {
         state.loading.logout = false;
         state.error.logout =
+          (action.payload as string) || "something went wrong";
+      })
+      .addCase(logoutAll.pending, (state) => {
+        state.loading.logoutAll = true;
+        state.error.logoutAll = null;
+      })
+      .addCase(logoutAll.fulfilled, (state) => {
+        state.loading.logoutAll = false;
+        state.error.logoutAll = null;
+        // deleteCookie("role");
+        state.accessToken = null;
+        state.user = null;
+        deleteCookie("user");
+        deleteCookie("accessToken");
+        deleteCookie("refreshToken")
+      })
+      .addCase(logoutAll.rejected, (state, action) => {
+        state.loading.logoutAll = false;
+        state.error.logoutAll =
           (action.payload as string) || "something went wrong";
       });
   },

@@ -2,10 +2,7 @@ import axios from "axios";
 import { getCookie } from "cookies-next";
 
 export const axiosInstance = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_SERVER_URL,
-  headers: {
-    "Content-Type": "application/json",
-  },
+  baseURL: process.env.NEXT_PUBLIC_SERVER_URL
 });
 
 axiosInstance.interceptors.request.use(

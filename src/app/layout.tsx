@@ -6,6 +6,7 @@ import { Toaster } from "sonner";
 import ReduxProvider from "@/services/provider/ReduxProvider";
 import QueryClientProviderPage from "@/services/provider/QueryClientProvider";
 
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -31,7 +32,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <ThemeProvider>
           <ReduxProvider>
-            <QueryClientProviderPage>{children}</QueryClientProviderPage>
+            <QueryClientProviderPage>
+              {children}
+              </QueryClientProviderPage>
           </ReduxProvider>
         </ThemeProvider>
         <Toaster closeButton richColors position="top-right" />
