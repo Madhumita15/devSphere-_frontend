@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useGetActiveSession } from "@/hooks/useUserHooks";
 
 import {
@@ -130,13 +130,19 @@ const ActiveSessions = () => {
   const sessions: Session[] = activeSessionData?.data ?? [];
 
   // Only show non-revoked and non-expired sessions.
-  const [currentDate] = useState(() => new Date());
+  const [currentDate, setCurrentDate] = useState<Date | null>(null);
+
+useEffect(() => {
+  setCurrentDate(new Date());
+}, []);
 
 const activeSessions = useMemo(() => {
+  if (!currentDate) return [];
+
   return sessions.filter(
     (session) =>
       !session.isRevoked &&
-      isAfter(new Date(session.expiresAt), currentDate)
+      new Date(session.expiresAt) > currentDate
   );
 }, [sessions, currentDate]);
 

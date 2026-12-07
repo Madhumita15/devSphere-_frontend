@@ -105,7 +105,7 @@ const Footer = () => {
 
         <div className="flex flex-col justify-between gap-4 border-t border-border pt-7 text-sm text-muted-foreground sm:flex-row sm:items-center">
           <p>
-            © {new Date().getFullYear()} DevSphere. All rights reserved.
+             © 2026 DevSphere. All rights reserved.
           </p>
 
           <a

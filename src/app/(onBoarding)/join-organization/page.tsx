@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import ThemeToggle from "@/components/ThemeToggle";
@@ -58,9 +58,12 @@ const InvitationSkeleton = () => (
 const JoinOrganizationPage = () => {
   const router = useRouter();
   const { accessToken } = useAppSeletor((state) => state.auth);
-  console.log("accessToken", accessToken)
 
-  const [currentTime] = useState(() => Date.now());
+  const [currentTime, setCurrentTime] = useState<number | null>(null);
+
+useEffect(() => {
+  setCurrentTime(Date.now());
+}, []);
 
   const {
     data: invitations,
@@ -272,7 +275,7 @@ const JoinOrganizationPage = () => {
                   const organization = invitation.organizations?.[0];
                   const inviter = invitation.users?.[0];
 
-                  const isExpired =
+                  const isExpired = currentTime !== null &&
                     new Date(invitation.expiresAt).getTime() <= currentTime;
 
                   return (
