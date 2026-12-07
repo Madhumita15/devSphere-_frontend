@@ -198,7 +198,7 @@ const ProjectDialog: React.FC<ProjectDialogInterface> = ({
               <div className="space-y-5 py-4">
                 {/* Project Name and Description */}
                 {organizationProjectInputData.map((input) => (
-                  <DynamicInput<OrganizationProjectInputType>
+                  <DynamicInput<OrganizationProjectType>
                     key={input.name}
                     label={input.label}
                     register={register}

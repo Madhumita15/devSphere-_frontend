@@ -209,7 +209,7 @@ const TaskDialog:React.FC<ProjectDialogInterface> = ({ state, dispatch, organiza
               <div className="space-y-5 py-4">
                 {/* Project Name and Description */}
                 {organizationTaskInputData.map((input) => (
-                  <DynamicInput<OrganizationTaskType>
+                  <DynamicInput<OrganizationTaskInputType>
                     key={input.name}
                     label={input.label}
                     register={register}

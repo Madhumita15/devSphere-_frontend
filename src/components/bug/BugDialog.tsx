@@ -144,7 +144,7 @@ const BugDialog:React.FC<ProjectDialogInterface> = ({
             {/* Title and Description */}
 
             {organizationBugInputData.map((input) => (
-              <DynamicInput<OrganizationBugType>
+              <DynamicInput<BugInputInterface>
                 key={input.name}
                 label={input.label}
                 register={register}
