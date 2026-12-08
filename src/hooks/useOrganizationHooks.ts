@@ -1,4 +1,4 @@
-import { createOrganization, getOrganization, transferOrganizationOwner, updateOrganization, updateOrganizationStatus } from "@/services/helper/api-function/organization.function"
+import { createOrganization, getOrganization, getOrganizationByUserId, transferOrganizationOwner, updateOrganization, updateOrganizationStatus } from "@/services/helper/api-function/organization.function"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
@@ -16,6 +16,16 @@ export const useCreateOrganization = ()=>{
         }
     })
 } 
+
+
+export const useGetOrganizationByUserId = ()=>{
+    return useQuery({
+        queryKey: [`organizations/get`],
+        queryFn: ()=> getOrganizationByUserId(),
+    })
+} 
+
+
 
 
 export const useGetOrganization = (organizationId: string)=>{

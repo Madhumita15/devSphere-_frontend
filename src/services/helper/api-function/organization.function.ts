@@ -19,6 +19,21 @@ export const createOrganization = async ({ data }: { data: FormData }) => {
   }
 };
 
+
+export const getOrganizationByUserId = async () => {
+  try {
+    const response = await axiosInstance.get(
+      `${ENDPOINT.organization.create}`,
+    );
+    return response.data;
+  } catch (error) {
+    throw getErrorMessage(error);
+  }
+};
+
+
+
+
 export const getOrganization = async (organizationId: string) => {
   try {
     const response = await axiosInstance.get(

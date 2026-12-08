@@ -9,15 +9,17 @@ import {
   ShieldCheck,
   Workflow,
   Layers3,
+  ArrowLeft,
 } from "lucide-react";
 import Image from "next/image";
 import ThemeToggle from "@/components/ThemeToggle";
 import { useManageReducer } from "@/hooks/useManageReducer";
+import { Button } from "@/components/ui/button";
 
 const Onboarding = () => {
   const router = useRouter();
 
-  const {dispatch, state} = useManageReducer()
+  const { dispatch, state } = useManageReducer();
 
   const handleContinue = () => {
     if (!state.selectedOnboardingOption) return;
@@ -66,14 +68,26 @@ const Onboarding = () => {
           </div>
         </header>
 
+        <div className="mt-8">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => router.push("/")}
+            className="gap-2 border-border/70 bg-card/70 hover:border-primary/40 hover:bg-primary/5"
+          >
+            <ArrowLeft size={16} />
+            Go Back Home
+          </Button>
+        </div>
+
         {/* Main Content */}
         <section className="grid min-h-0 flex-1 items-center gap-8 overflow-hidden py-4 lg:grid-cols-2 lg:gap-16">
           {/* Left Section */}
           <div className="mx-auto w-full max-w-xl">
-            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-xs font-semibold text-primary">
+            {/* <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-xs font-semibold text-primary">
               <Sparkles size={14} />
               LETS GET YOU STARTED
-            </div>
+            </div> */}
 
             <h2 className="text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
               Your workspace.
@@ -99,8 +113,8 @@ const Onboarding = () => {
                 onClick={() => {
                   dispatch({
                     type: "SET_SELECTED_ONBOARDING_OPTION",
-                    payload: "create"
-                  })
+                    payload: "create",
+                  });
                 }}
                 aria-pressed={state.selectedOnboardingOption === "create"}
                 className={`group flex w-full items-center gap-4 rounded-2xl border p-5 text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-lg hover:shadow-primary/5 ${
@@ -127,7 +141,9 @@ const Onboarding = () => {
                       : "border-border"
                   }`}
                 >
-                  {state.selectedOnboardingOption === "create" && <Check size={15} />}
+                  {state.selectedOnboardingOption === "create" && (
+                    <Check size={15} />
+                  )}
                 </div>
               </button>
 
@@ -135,10 +151,10 @@ const Onboarding = () => {
               <button
                 type="button"
                 onClick={() => {
-                   dispatch({
+                  dispatch({
                     type: "SET_SELECTED_ONBOARDING_OPTION",
-                    payload: "join"
-                  })
+                    payload: "join",
+                  });
                 }}
                 aria-pressed={state.selectedOnboardingOption === "join"}
                 className={`group flex w-full items-center gap-4 rounded-2xl border p-5 text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-lg hover:shadow-primary/5 ${
@@ -165,7 +181,9 @@ const Onboarding = () => {
                       : "border-border"
                   }`}
                 >
-                  {state.selectedOnboardingOption === "join" && <Check size={15} />}
+                  {state.selectedOnboardingOption === "join" && (
+                    <Check size={15} />
+                  )}
                 </div>
               </button>
             </div>

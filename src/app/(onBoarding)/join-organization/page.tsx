@@ -14,6 +14,7 @@ import {
   X,
   RefreshCw,
   LoaderCircle,
+  ArrowLeft,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -27,6 +28,7 @@ import {
   useUpdateOrganizationInvitationStatus,
 } from "@/hooks/useOrganizationInvitationHooks";
 import { InvitationInterface } from "@/typescript/interface/organizationInvitation.interface";
+import { Button } from "@/components/ui/button";
 
 const InvitationSkeleton = () => (
     <div className="grid gap-5 lg:grid-cols-2">
@@ -150,6 +152,18 @@ useEffect(() => {
             <ThemeToggle />
           </div>
         </header>
+
+        <div className="mt-8">
+  <Button
+    variant="outline"
+    size="sm"
+    onClick={() => router.back()}
+    className="gap-2 border-border/70 bg-card/70 hover:border-primary/40 hover:bg-primary/5"
+  >
+    <ArrowLeft size={16} />
+    Go Back
+  </Button>
+</div>
 
         {/* Page Heading */}
         <div className="mb-10 mt-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">

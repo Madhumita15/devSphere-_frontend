@@ -1,13 +1,28 @@
 "use client";
 import ThemeToggle from "@/components/ThemeToggle";
+import { Button } from "@/components/ui/button";
 import { useGetUserProfile } from "@/hooks/useUserHooks";
+import { ArrowLeft } from "lucide-react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 
 const Navbar = () => {
   const { data: userProfile } = useGetUserProfile();
   console.log("userprofile", userProfile)
+  const router = useRouter()
   return (
     <header className="w-full h-11 px-6 flex items-center justify-between  bg-background">
+      <div >
+  <Button
+    variant="outline"
+    size="sm"
+    onClick={() => router.push("/")}
+    className="gap-2 border-border/70 bg-card/70 hover:border-primary/40 hover:bg-primary/5"
+  >
+    <ArrowLeft size={16} />
+     Back Home
+  </Button>
+</div>
       {/* Welcome Message */}
       <div>
         <h2 className="text-lg font-semibold text-foreground">

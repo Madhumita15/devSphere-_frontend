@@ -8,15 +8,18 @@ import {
   Building2,
   Users,
   Sparkles,
+  ArrowLeft,
 } from "lucide-react";
 
 import ThemeToggle from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { useManageReducer } from "@/hooks/useManageReducer";
 import OrganizationCreationDialog from "@/components/organization/OrganizationCreationDialog";
+import { useRouter } from "next/navigation";
 
 const JoinOrganizationPage = () => {
   const {state, dispatch} = useManageReducer()
+  const router = useRouter()
 
   return (
     <main className="min-h-screen bg-background text-foreground">
@@ -54,6 +57,18 @@ const JoinOrganizationPage = () => {
             <ThemeToggle />
           </div>
         </header>
+
+        <div className="mt-8">
+  <Button
+    variant="outline"
+    size="sm"
+    onClick={() => router.back()}
+    className="gap-2 border-border/70 bg-card/70 hover:border-primary/40 hover:bg-primary/5"
+  >
+    <ArrowLeft size={16} />
+    Go Back
+  </Button>
+</div>
 
         {/* Main Content */}
         <section className="flex flex-1 items-center justify-center py-16">

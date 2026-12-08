@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 
 import { useState } from "react";
+import { easeOut, motion, useReducedMotion } from "framer-motion";
 import { useAppDispatch } from "@/services/helper/redux";
 import { useAppSeletor } from "@/services/helper/redux";
 import { logout } from "@/store/slices/auth.slice";
@@ -204,6 +205,30 @@ const roles = [
   },
 ];
 
+const featureReveal = {
+  hidden: (index: number) => ({
+    opacity: 0,
+    x: index % 2 === 0 ? -65 : 65,
+    y: 24,
+  }),
+  visible: {
+    opacity: 1,
+    x: 0,
+    y: 0,
+    transition: { duration: 0.65, ease: easeOut },
+  },
+};
+
+const cardReveal = {
+  hidden: { opacity: 0, y: 45, scale: 0.96 },
+  visible: (index: number) => ({
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { duration: 0.6, delay: index * 0.1, ease: easeOut },
+  }),
+};
+
 const taskStatuses = [
   { name: "To Do", color: "bg-slate-500" },
   { name: "In Progress", color: "bg-blue-500" },
@@ -250,6 +275,7 @@ const faqs = [
 export default function Home() {
   const router = useRouter();
   const dispatch = useAppDispatch();
+  const shouldReduceMotion = useReducedMotion();
 
   const {accessToken} = useAppSeletor((state) => state.auth);
 
@@ -351,8 +377,20 @@ export default function Home() {
             </div>
           </div>
 
-          {/* DASHBOARD VISUAL */}
-          <div className="relative mx-auto w-full max-w-xl">
+          {/* LAYERED DASHBOARD VISUAL */}
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 35, scale: 0.96 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
+            className="relative mx-auto w-full max-w-xl"
+          >
+            <div className="pointer-events-none absolute -right-3 -top-8 z-20 hidden w-36 rotate-6 overflow-hidden rounded-2xl border-4 border-background shadow-2xl sm:block">
+              <img src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=500&auto=format&fit=crop&q=85" alt="Team collaborating" className="h-28 w-full object-cover" />
+            </div>
+            <div className="pointer-events-none absolute -bottom-9 -left-5 z-20 hidden w-40 -rotate-6 overflow-hidden rounded-2xl border-4 border-background shadow-2xl sm:block">
+              <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?w=500&auto=format&fit=crop&q=85" alt="Team planning a project" className="h-28 w-full object-cover" />
+            </div>
             <div className="absolute -inset-5 rounded-[2rem] bg-gradient-to-br from-indigo-500/20 to-purple-500/20 blur-2xl" />
 
             <div className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
@@ -478,14 +516,14 @@ export default function Home() {
                 </p>
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
 
       {/* ABOUT */}
       <section
         id="about"
-        className="scroll-mt-24 border-y border-border bg-muted/30 py-24"
+        className="scroll-mt-24 relative overflow-hidden border-y border-indigo-500/10 bg-gradient-to-br from-indigo-500/[0.07] via-background to-violet-500/[0.08] py-28"
       >
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 md:px-8 lg:grid-cols-2">
           <div>
@@ -522,10 +560,16 @@ export default function Home() {
               { icon: Users, title: "People", text: "Structured team roles" },
               { icon: FolderKanban, title: "Projects", text: "Organized execution" },
               { icon: Workflow, title: "Workflow", text: "End-to-end tracking" },
-            ].map((item) => (
-              <div
+            ].map((item, index) => (
+              <motion.div
                 key={item.title}
-                className="rounded-2xl border border-border bg-card p-5 transition hover:-translate-y-1 hover:border-indigo-500/40"
+                custom={index}
+                variants={featureReveal}
+                initial={shouldReduceMotion ? false : "hidden"}
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.2 }}
+                whileHover={shouldReduceMotion ? undefined : { y: -7 }}
+                className="rounded-2xl border border-indigo-500/15 bg-gradient-to-br from-card to-violet-500/[0.06] p-5 shadow-lg shadow-indigo-950/[0.04] transition-colors hover:border-indigo-500/50"
               >
                 <div className="mb-5 inline-flex rounded-xl bg-indigo-500/10 p-3 text-indigo-500">
                   <item.icon size={23} />
@@ -534,7 +578,7 @@ export default function Home() {
                 <p className="mt-2 text-sm text-muted-foreground">
                   {item.text}
                 </p>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
@@ -543,9 +587,10 @@ export default function Home() {
       {/* FEATURES */}
       <section
         id="features"
-        className="scroll-mt-24 py-24"
+        className="scroll-mt-24 relative overflow-hidden py-28"
       >
-        <div className="mx-auto max-w-7xl px-5 md:px-8">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(99,102,241,0.10),transparent_55%)]" />
+        <div className="relative mx-auto max-w-7xl px-5 md:px-8">
           <div className="mx-auto mb-14 max-w-2xl text-center">
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-indigo-500">
               Platform Features
@@ -561,9 +606,15 @@ export default function Home() {
 
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {features.map((feature, index) => (
-              <div
+              <motion.div
                 key={feature.title}
-                className="group rounded-2xl border border-border bg-card p-6 transition duration-300 hover:-translate-y-1 hover:border-indigo-500/40 hover:shadow-xl hover:shadow-indigo-500/5"
+                custom={index}
+                variants={featureReveal}
+                initial={shouldReduceMotion ? false : "hidden"}
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.18 }}
+                whileHover={shouldReduceMotion ? undefined : { y: -8, scale: 1.02 }}
+                className="group relative overflow-hidden rounded-2xl border border-indigo-500/15 bg-gradient-to-br from-card via-card to-indigo-500/[0.06] p-6 shadow-lg shadow-indigo-950/[0.04] transition-colors hover:border-indigo-500/50 hover:shadow-xl hover:shadow-indigo-500/10"
               >
                 <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-500 transition group-hover:bg-indigo-600 group-hover:text-white">
                   <feature.icon size={23} />
@@ -577,7 +628,7 @@ export default function Home() {
                 <p className="mt-3 text-sm leading-7 text-muted-foreground">
                   {feature.description}
                 </p>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
@@ -603,11 +654,18 @@ export default function Home() {
           </div>
 
           <div className="relative grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {workflow.map((item) => (
-              <div
+            {workflow.map((item, index) => (
+              <motion.div
                 key={item.step}
-                className="relative rounded-2xl border border-border bg-card p-7 transition hover:-translate-y-1 hover:border-indigo-500/40"
+                custom={index}
+                variants={cardReveal}
+                initial={shouldReduceMotion ? false : "hidden"}
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.16 }}
+                whileHover={shouldReduceMotion ? undefined : { y: -9 }}
+                className="group relative overflow-hidden rounded-3xl border border-indigo-500/15 bg-card p-7 shadow-lg shadow-indigo-950/[0.04] transition-colors hover:border-indigo-500/50 hover:shadow-2xl hover:shadow-indigo-500/10"
               >
+                <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-400" />
                 <div className="mb-6 flex items-center justify-between">
                   <div className={`flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ${item.color} text-white`}>
                     <item.icon size={24} />
@@ -638,7 +696,7 @@ export default function Home() {
                     </li>
                   ))}
                 </ul>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
@@ -647,9 +705,10 @@ export default function Home() {
       {/* ROLES */}
       <section
         id="roles"
-        className="scroll-mt-24 py-24"
+        className="scroll-mt-24 relative overflow-hidden py-28"
       >
-        <div className="mx-auto max-w-7xl px-5 md:px-8">
+        <div className="pointer-events-none absolute -right-40 top-20 h-96 w-96 rounded-full bg-violet-500/10 blur-3xl" />
+        <div className="relative mx-auto max-w-7xl px-5 md:px-8">
           <div className="mx-auto mb-14 max-w-2xl text-center">
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-indigo-500">
               Role-Based Management
@@ -664,19 +723,26 @@ export default function Home() {
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {roles.map((role) => (
-              <div
+            {roles.map((role, index) => (
+              <motion.div
                 key={role.title}
-                className="rounded-2xl border border-border bg-card p-6 transition hover:border-indigo-500/40"
+                custom={index}
+                variants={cardReveal}
+                initial={shouldReduceMotion ? false : "hidden"}
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.18 }}
+                whileHover={shouldReduceMotion ? undefined : { y: -10, scale: 1.025 }}
+                className="group relative overflow-hidden rounded-3xl border border-border bg-card p-6 shadow-md shadow-indigo-950/[0.03] transition-colors hover:border-indigo-500/50 hover:shadow-xl hover:shadow-indigo-500/10"
               >
-                <div className="mb-5 inline-flex rounded-xl bg-indigo-500/10 p-3 text-indigo-500">
+                <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-violet-500 via-indigo-500 to-cyan-400" />
+                <div className="mb-5 inline-flex rounded-xl bg-indigo-500/10 p-3 text-indigo-500 transition duration-300 group-hover:scale-110 group-hover:bg-indigo-600 group-hover:text-white">
                   <role.icon size={24} />
                 </div>
                 <h3 className="text-lg font-bold">{role.title}</h3>
                 <p className="mt-3 text-sm leading-7 text-muted-foreground">
                   {role.description}
                 </p>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
