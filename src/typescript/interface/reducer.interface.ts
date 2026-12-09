@@ -1,3 +1,5 @@
+import { BugReport } from "./bug.interface";
+
 export interface reducerInitialStateInterface {
     page: number;
     limit: number;
@@ -11,5 +13,7 @@ export interface reducerInitialStateInterface {
     openDialogById: boolean;
     isProjectId: string | null;
     isDeveloperId: string | null;
+    selectedBug: BugReport | null;
+    rejectionReason: string | ""
 
 }

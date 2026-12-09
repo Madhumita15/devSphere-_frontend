@@ -49,12 +49,15 @@ export const updateBugStatus = async ({
   projectId,
   taskId,
   status,
-  bugId
+  bugId,
+  rejectionReason
 }:UpdateBugStatusInterface) => {
   try {
+    console.log("rejection", rejectionReason)
     const response = await axiosInstance.patch(
       `${ENDPOINT.organization.create}/${organizationId}/workspaces/${workspaceId}/projects/${projectId}/tasks/${taskId}/bugs/${bugId}/status`,{
-        status: status
+        status: status,
+        rejectionReason: rejectionReason
       }
     );
     return response.data;

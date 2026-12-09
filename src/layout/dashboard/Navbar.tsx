@@ -12,7 +12,7 @@ const Navbar = () => {
   const router = useRouter()
   return (
     <header className="w-full h-11 px-6 flex items-center justify-between  bg-background">
-      <div >
+      <div  className="hidden md:block">
   <Button
     variant="outline"
     size="sm"
@@ -28,7 +28,7 @@ const Navbar = () => {
         <h2 className="text-lg font-semibold text-foreground">
           Welcome back, {userProfile?.data?.name}!
         </h2>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted-foreground md:block hidden">
           Heres whats happening with your workspace today.
         </p>
       </div>

@@ -1,8 +1,4 @@
-
 "use client";
-
-import React from "react";
-import { useParams } from "next/navigation";
 import {
   Bug,
   CheckCircle2,
@@ -10,20 +6,38 @@ import {
   CircleCheck,
   FolderKanban,
   AlertCircle,
+  ShieldCheck,
+  XCircle,
+  CalendarDays,
+  ArrowUpRight,
+  RefreshCw,
+  LockKeyhole,
 } from "lucide-react";
+
+import { useUpdateBugStatus } from "@/hooks/useBugHooks";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 import { useGetAllBugByTester } from "@/hooks/useBugHooks";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 
+type BugStatus = "pending" | "accepted" | "rejected" | "resolved";
+
 type BugReport = {
   _id: string;
   title: string;
   description: string;
   severity: "low" | "medium" | "high" | "critical";
-  status: "pending" | "resolved" | "completed";
+  status: BugStatus;
+  taskId: string;
+  projectId: string;
+  rejectionReason?: string;
+  reviewComment?: string;
+  reviewedAt?: string | null;
   createdAt: string;
+
   task: {
     _id: string;
     title: string;
@@ -31,6 +45,7 @@ type BugReport = {
     status: string;
     priority: string;
   };
+
   project: {
     _id: string;
     name: string;
@@ -39,60 +54,92 @@ type BugReport = {
   };
 };
 
-const BugClient = ({ organizationId, workspaceId }:{
-    organizationId: string;
-    workspaceId: string;
-  }) => {
- 
-
-  const { data, isLoading, isError, error } =
-    useGetAllBugByTester({ organizationId, workspaceId });
+const BugClient = ({
+  organizationId,
+  workspaceId,
+}: {
+  organizationId: string;
+  workspaceId: string;
+}) => {
+  const { data, isLoading, isError, error } = useGetAllBugByTester({
+    organizationId,
+    workspaceId,
+  });
+  const { mutateAsync: statusMutate, isPending: statusIsPending } =
+    useUpdateBugStatus();
 
   const bugs: BugReport[] = data?.data ?? [];
 
-  // Statistics
+  const handleResolveBug = async (bug: BugReport) => {
+    if (bug.status !== "accepted") {
+      toast.error("Only accepted bugs can be resolved");
+      return;
+    }
+
+    if (bug.task?.status !== "testing") {
+      toast.error("Task is not available for testing yet");
+      return;
+    }
+
+    try {
+      await statusMutate({
+        organizationId,
+        workspaceId,
+        bugId: bug._id,
+        projectId: bug.projectId,
+        taskId: bug.taskId,
+        status: "resolved",
+      });
+    } catch (error) {
+      console.error("Failed to resolve bug:", error);
+    }
+  };
+
   const totalBugs = bugs.length;
 
-  const totalPending = bugs.filter(
-    (bug) => bug.status === "pending"
-  ).length;
+  const totalPending = bugs.filter((bug) => bug.status === "pending").length;
 
-  const totalResolved = bugs.filter(
-    (bug) => bug.status === "resolved"
-  ).length;
+  const totalAccepted = bugs.filter((bug) => bug.status === "accepted").length;
 
-  const totalCompleted = bugs.filter(
-    (bug) => bug.status === "completed"
-  ).length;
+  const totalRejected = bugs.filter((bug) => bug.status === "rejected").length;
+
+  const totalResolved = bugs.filter((bug) => bug.status === "resolved").length;
 
   const stats = [
     {
-      title: "Total Bugs",
+      title: "Total Reports",
       value: totalBugs,
       icon: Bug,
-      color: "text-blue-500",
-      bg: "bg-blue-500/10",
+      color: "text-primary",
+      bg: "bg-primary/10",
     },
     {
-      title: "Pending",
+      title: "Awaiting Review",
       value: totalPending,
       icon: Clock,
       color: "text-yellow-500",
       bg: "bg-yellow-500/10",
     },
     {
-      title: "Resolved",
-      value: totalResolved,
-      icon: CheckCircle2,
-      color: "text-green-500",
-      bg: "bg-green-500/10",
+      title: "Accepted",
+      value: totalAccepted,
+      icon: ShieldCheck,
+      color: "text-blue-500",
+      bg: "bg-blue-500/10",
     },
     {
-      title: "Completed",
-      value: totalCompleted,
+      title: "Rejected",
+      value: totalRejected,
+      icon: XCircle,
+      color: "text-red-500",
+      bg: "bg-red-500/10",
+    },
+    {
+      title: "Resolved",
+      value: totalResolved,
       icon: CircleCheck,
-      color: "text-purple-500",
-      bg: "bg-purple-500/10",
+      color: "text-green-500",
+      bg: "bg-green-500/10",
     },
   ];
 
@@ -100,26 +147,49 @@ const BugClient = ({ organizationId, workspaceId }:{
     switch (severity) {
       case "critical":
         return "bg-red-500/10 text-red-500 border-red-500/20";
+
       case "high":
         return "bg-orange-500/10 text-orange-500 border-orange-500/20";
+
       case "medium":
-        return "bg-yellow-500/10 text-yellow-500 border-yellow-500/20";
+        return "bg-yellow-500/10 text-yellow-600 border-yellow-500/20";
+
       default:
         return "bg-blue-500/10 text-blue-500 border-blue-500/20";
     }
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "resolved":
-        return "bg-green-500/10 text-green-500 border-green-500/20";
-      case "completed":
-        return "bg-purple-500/10 text-purple-500 border-purple-500/20";
+  const getSeverityBorder = (severity: string) => {
+    switch (severity) {
+      case "critical":
+        return "border-l-red-500";
+
+      case "high":
+        return "border-l-orange-500";
+
+      case "medium":
+        return "border-l-yellow-500";
+
       default:
-        return "bg-yellow-500/10 text-yellow-500 border-yellow-500/20";
+        return "border-l-blue-500";
     }
   };
 
+  const getStatusColor = (status: BugStatus) => {
+    switch (status) {
+      case "accepted":
+        return "bg-blue-500/10 text-blue-500 border-blue-500/20";
+
+      case "rejected":
+        return "bg-red-500/10 text-red-500 border-red-500/20";
+
+      case "resolved":
+        return "bg-green-500/10 text-green-500 border-green-500/20";
+
+      default:
+        return "bg-yellow-500/10 text-yellow-600 border-yellow-500/20";
+    }
+  };
   if (isLoading) {
     return (
       <div className="space-y-6 p-6">
@@ -176,9 +246,7 @@ const BugClient = ({ organizationId, workspaceId }:{
             <Bug className="h-6 w-6 text-primary" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">
-              Bug Reports
-            </h1>
+            <h1 className="text-2xl font-bold tracking-tight">Bug Reports</h1>
             <p className="text-sm text-muted-foreground">
               Track and monitor all bugs reported by you across your workspace.
             </p>
@@ -187,7 +255,7 @@ const BugClient = ({ organizationId, workspaceId }:{
       </div>
 
       {/* Statistics */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
         {stats.map((stat) => {
           const Icon = stat.icon;
 
@@ -227,106 +295,227 @@ const BugClient = ({ organizationId, workspaceId }:{
 
         {bugs.length === 0 ? (
           <Card className="border-dashed">
-            <CardContent className="flex flex-col items-center justify-center py-16 text-center">
-              <Bug className="h-12 w-12 text-muted-foreground/50 mb-3" />
-              <h3 className="font-semibold text-lg">No bug reports yet</h3>
-              <p className="text-sm text-muted-foreground mt-1">
-                Your reported bugs will appear here.
+            <CardContent className="flex flex-col items-center justify-center py-20 text-center">
+              <div className="rounded-2xl bg-muted p-5">
+                <Bug className="h-10 w-10 text-muted-foreground/50" />
+              </div>
+
+              <h3 className="mt-5 text-lg font-semibold">No bug reports yet</h3>
+
+              <p className="mt-2 max-w-sm text-sm text-muted-foreground">
+                Bugs reported by you will appear here. You can track review
+                decisions and verify fixes from this page.
               </p>
             </CardContent>
           </Card>
         ) : (
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-            {bugs.map((bug) => (
-              <Card
-                key={bug._id}
-                className="border-border/60 hover:border-primary/40 transition-colors"
-              >
-                <CardContent className="p-5 space-y-4">
-                  {/* Bug title and badges */}
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="space-y-1 min-w-0">
-                      <h3 className="font-semibold text-base">
-                        {bug.title}
-                      </h3>
-                      <p className="text-xs text-muted-foreground">
-                        Reported on{" "}
-                        {new Date(bug.createdAt).toLocaleDateString("en-IN", {
-                          day: "numeric",
-                          month: "short",
-                          year: "numeric",
-                        })}
-                      </p>
-                    </div>
+          <div className="grid grid-cols-1 gap-5 2xl:grid-cols-2">
+            {bugs.map((bug) => {
+              const canResolve =
+                bug.status === "accepted" && bug.task?.status === "testing";
 
-                    <div className="flex flex-wrap justify-end gap-2 shrink-0">
-                      <Badge
-                        variant="outline"
-                        className={getSeverityColor(bug.severity)}
-                      >
-                        {bug.severity}
-                      </Badge>
+              const statusLabel: Record<BugStatus, string> = {
+                pending: "Awaiting Review",
+                accepted: "Accepted",
+                rejected: "Rejected",
+                resolved: "Resolved",
+              };
 
-                      <Badge
-                        variant="outline"
-                        className={getStatusColor(bug.status)}
-                      >
-                        {bug.status}
-                      </Badge>
-                    </div>
-                  </div>
+              const actionLabel =
+                bug.status === "pending"
+                  ? "Waiting for team lead review"
+                  : bug.status === "rejected"
+                    ? "This bug was rejected"
+                    : bug.status === "resolved"
+                      ? "Bug successfully resolved"
+                      : bug.task?.status !== "testing"
+                        ? "Waiting for task to return to testing"
+                        : "Ready for verification";
 
-                  {/* Bug description */}
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    {bug.description}
-                  </p>
+              return (
+                <Card
+                  key={bug._id}
+                  className={`group overflow-hidden border border-border/70 border-l-4 ${getSeverityBorder(
+                    bug.severity,
+                  )} shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md`}
+                >
+                  <CardContent className="space-y-5 p-5 sm:p-6">
+                    {/* Header */}
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex min-w-0 items-start gap-3">
+                        <div className="rounded-xl bg-primary/10 p-2.5">
+                          <Bug className="h-5 w-5 text-primary" />
+                        </div>
 
-                  {/* Task information */}
-                  <div className="rounded-lg bg-muted/50 p-3 space-y-2">
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <CheckCircle2 className="h-4 w-4" />
-                      Related Task
-                    </div>
+                        <div className="min-w-0 space-y-1">
+                          <h3 className="font-semibold leading-snug">
+                            {bug.title}
+                          </h3>
 
-                    <p className="text-sm font-medium">
-                      {bug.task?.title || "Task unavailable"}
-                    </p>
+                          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                            <CalendarDays className="h-3.5 w-3.5" />
+                            Reported on{" "}
+                            {new Date(bug.createdAt).toLocaleDateString(
+                              "en-IN",
+                              {
+                                day: "numeric",
+                                month: "short",
+                                year: "numeric",
+                              },
+                            )}
+                          </p>
+                        </div>
+                      </div>
 
-                    <div className="flex flex-wrap gap-2">
-                      {bug.task?.status && (
-                        <Badge variant="secondary" className="text-xs">
-                          Task: {bug.task.status}
+                      <div className="flex shrink-0 flex-col items-end gap-2">
+                        <Badge
+                          variant="outline"
+                          className={getSeverityColor(bug.severity)}
+                        >
+                          {bug.severity.toUpperCase()}
                         </Badge>
-                      )}
-                      {bug.task?.priority && (
-                        <Badge variant="secondary" className="text-xs">
-                          Priority: {bug.task.priority}
+
+                        <Badge
+                          variant="outline"
+                          className={getStatusColor(bug.status)}
+                        >
+                          {statusLabel[bug.status]}
                         </Badge>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Project information */}
-                  <div className="flex items-start gap-3 pt-1">
-                    <div className="rounded-lg bg-primary/10 p-2">
-                      <FolderKanban className="h-4 w-4 text-primary" />
+                      </div>
                     </div>
 
-                    <div className="min-w-0">
-                      <p className="text-xs text-muted-foreground">
-                        Project
+                    {/* Description */}
+                    <div className="rounded-xl bg-muted/40 p-4">
+                      <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        Bug Description
                       </p>
-                      <p className="text-sm font-medium">
-                        {bug.project?.name || "Project unavailable"}
-                      </p>
-                      <p className="text-xs text-muted-foreground mt-1">
-                        Project Status: {bug.project?.status || "N/A"}
+
+                      <p className="text-sm leading-relaxed text-foreground/80">
+                        {bug.description}
                       </p>
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+
+                    {/* Rejection reason */}
+                    {bug.status === "rejected" && (
+                      <div className="rounded-xl border border-red-500/20 bg-red-500/5 p-4">
+                        <div className="flex items-center gap-2 text-sm font-semibold text-red-500">
+                          <XCircle className="h-4 w-4" />
+                          Team Lead Feedback
+                        </div>
+
+                        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                          {bug.rejectionReason ||
+                            bug.reviewComment ||
+                            "No rejection reason was provided."}
+                        </p>
+                      </div>
+                    )}
+
+                    {/* Task information */}
+                    <div className="rounded-xl border border-border/70 p-4">
+                      <div className="mb-3 flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <FolderKanban className="h-4 w-4 text-primary" />
+                          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                            Related Task
+                          </span>
+                        </div>
+
+                        <ArrowUpRight className="h-4 w-4 text-muted-foreground" />
+                      </div>
+
+                      <p className="font-medium">
+                        {bug.task?.title || "Task unavailable"}
+                      </p>
+
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {bug.task?.status && (
+                          <Badge variant="secondary" className="text-xs">
+                            Task: {bug.task.status.replaceAll("-", " ")}
+                          </Badge>
+                        )}
+
+                        {bug.task?.priority && (
+                          <Badge variant="secondary" className="text-xs">
+                            Priority: {bug.task.priority}
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Project information */}
+                    <div className="flex items-center gap-3">
+                      <div className="rounded-lg bg-primary/10 p-2.5">
+                        <FolderKanban className="h-4 w-4 text-primary" />
+                      </div>
+
+                      <div className="min-w-0">
+                        <p className="text-xs text-muted-foreground">Project</p>
+
+                        <p className="truncate text-sm font-medium">
+                          {bug.project?.name || "Project unavailable"}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Resolution action */}
+                    <div className="space-y-3 border-t border-border/70 pt-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <div>
+                          <p className="text-sm font-semibold">
+                            Verification Action
+                          </p>
+
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            {actionLabel}
+                          </p>
+                        </div>
+
+                        {bug.status === "resolved" && (
+                          <Badge className="bg-green-500/10 text-green-600 hover:bg-green-500/10">
+                            <CheckCircle2 className="mr-1 h-3 w-3" />
+                            Verified
+                          </Badge>
+                        )}
+                      </div>
+
+                      <Button
+                        className="w-full"
+                        variant={canResolve ? "default" : "outline"}
+                        disabled={!canResolve || statusIsPending}
+                        onClick={() => handleResolveBug(bug)}
+                      >
+                        {statusIsPending ? (
+                          <>
+                            <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
+                            Updating Bug...
+                          </>
+                        ) : bug.status === "resolved" ? (
+                          <>
+                            <CheckCircle2 className="mr-2 h-4 w-4" />
+                            Bug Resolved
+                          </>
+                        ) : canResolve ? (
+                          <>
+                            <ShieldCheck className="mr-2 h-4 w-4" />
+                            Resolve Bug
+                          </>
+                        ) : (
+                          <>
+                            <LockKeyhole className="mr-2 h-4 w-4" />
+                            {bug.status === "rejected"
+                              ? "Rejected - No Action Required"
+                              : bug.status === "pending"
+                                ? "Awaiting Review"
+                                : "Waiting for Testing"}
+                          </>
+                        )}
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
         )}
       </div>

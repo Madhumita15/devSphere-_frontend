@@ -1,23 +1,17 @@
-
 "use client";
 
-import { useArchiveTask, useGetAllDeveloperTask, useUpdateStatusTask } from "@/hooks/useOrganizationTaskHooks";
-
 import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/components/ui/avatar";
+  useArchiveTask,
+  useGetAllDeveloperTask,
+  useUpdateStatusTask,
+} from "@/hooks/useOrganizationTaskHooks";
+
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 import {
   Select,
@@ -50,18 +44,19 @@ import { DeveloperTask, TaskStatus } from "@/typescript/types/task.type";
 import { useManageReducer } from "@/hooks/useManageReducer";
 import TaskDialog from "@/components/tasks/TaskDialog";
 
+const taskStatuses = ["todo", "on-hold"] as const;
 
-const taskStatuses = [
-  "todo",
-  "on-hold",
+const reviewTaskStatuses = [
+  "changes-requested",
+  "completed",
+  "testing",
 ] as const;
 
 const statusStyles: Record<string, string> = {
   todo: "bg-slate-500/10 text-slate-500 border-slate-500/20",
   "in-progress": "bg-blue-500/10 text-blue-500 border-blue-500/20",
   "in-review": "bg-purple-500/10 text-purple-500 border-purple-500/20",
-  "changes-requested":
-    "bg-orange-500/10 text-orange-500 border-orange-500/20",
+  "changes-requested": "bg-orange-500/10 text-orange-500 border-orange-500/20",
   testing: "bg-cyan-500/10 text-cyan-500 border-cyan-500/20",
   completed: "bg-green-500/10 text-green-500 border-green-500/20",
   "on-hold": "bg-yellow-500/10 text-yellow-600 border-yellow-500/20",
@@ -98,7 +93,7 @@ const DeveloperTasksPage = ({
   projectId: string;
   developerId: string;
 }) => {
-    const {state, dispatch} = useManageReducer()
+  const { state, dispatch } = useManageReducer();
   const { data, isLoading, isError, error } = useGetAllDeveloperTask({
     organizationId,
     workspaceId,
@@ -106,8 +101,10 @@ const DeveloperTasksPage = ({
     developerId,
   });
 
-  const {isPending:statusIsPending, mutateAsync: statusMutate } = useUpdateStatusTask()
-  const {isPending:archiveIsPending, mutateAsync: archiveMutate} = useArchiveTask()
+  const { isPending: statusIsPending, mutateAsync: statusMutate } =
+    useUpdateStatusTask();
+  const { isPending: archiveIsPending, mutateAsync: archiveMutate } =
+    useArchiveTask();
 
   const tasks = data?.data || [];
 
@@ -116,50 +113,68 @@ const DeveloperTasksPage = ({
   const totalTasks = tasks.length;
 
   const completedTasks = tasks.filter(
-    (task: DeveloperTask) => task.status === "completed"
+    (task: DeveloperTask) => task.status === "completed",
   ).length;
 
   const inProgressTasks = tasks.filter(
-    (task: DeveloperTask) => task.status === "in-progress"
+    (task: DeveloperTask) => task.status === "in-progress",
   ).length;
 
   const archivedTasks = tasks.filter(
-    (task: DeveloperTask) => task.isArchived
+    (task: DeveloperTask) => task.isArchived,
   ).length;
 
-  const handleStatusChange = async(taskId: string, status: TaskStatus | null) => {
-    if(status){
-      await statusMutate({organizationId, workspaceId, developerId, projectId,  status, taskId})
-
+  const handleStatusChange = async (
+    taskId: string,
+    status: TaskStatus | null,
+  ) => {
+    if (status) {
+      await statusMutate({
+        organizationId,
+        workspaceId,
+        developerId,
+        projectId,
+        status,
+        taskId,
+      });
     }
-    
   };
 
   const handleEditTask = (taskId: string) => {
     dispatch({
-        type: "SET_IS_EDIT",
-        payload: taskId
-    })
+      type: "SET_IS_EDIT",
+      payload: taskId,
+    });
     dispatch({
-        type: "SET_OPEN",
-        payload: true
-    })
+      type: "SET_OPEN",
+      payload: true,
+    });
     dispatch({
-        type: "SET_IS_DEVELOPER_ID",
-        payload: developerId
-    })
+      type: "SET_IS_DEVELOPER_ID",
+      payload: developerId,
+    });
     dispatch({
-        type: "SET_IS_PROJECT_ID",
-        payload: projectId
-    })
+      type: "SET_IS_PROJECT_ID",
+      payload: projectId,
+    });
   };
 
-  const handleArchiveTask = async(taskId: string) => {
-    await archiveMutate({organizationId, workspaceId, developerId, projectId, taskId})
+  const handleArchiveTask = async (taskId: string) => {
+    await archiveMutate({
+      organizationId,
+      workspaceId,
+      developerId,
+      projectId,
+      taskId,
+    });
   };
 
   if (isLoading) {
-    return <div className="p-6 text-sm text-muted-foreground">Loading developer tasks...</div>;
+    return (
+      <div className="p-6 text-sm text-muted-foreground">
+        Loading developer tasks...
+      </div>
+    );
   }
 
   if (isError) {
@@ -173,20 +188,18 @@ const DeveloperTasksPage = ({
   return (
     <div className="space-y-6 pb-8">
       <Button
-          variant="ghost"
-          size="sm"
-          className="-ml-2 gap-2 text-muted-foreground"
-          onClick={() => window.history.back()}
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back
-        </Button>
+        variant="ghost"
+        size="sm"
+        className="-ml-2 gap-2 text-muted-foreground"
+        onClick={() => window.history.back()}
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Back
+      </Button>
 
       {/* Page Header */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">
-          Developer Details
-        </h1>
+        <h1 className="text-2xl font-bold tracking-tight">Developer Details</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           View developer information and manage assigned tasks.
         </p>
@@ -197,7 +210,6 @@ const DeveloperTasksPage = ({
         <Card>
           <CardContent className="p-5">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-
               <div className="flex items-center gap-4">
                 <Avatar className="h-16 w-16 rounded-xl">
                   <AvatarImage
@@ -211,9 +223,7 @@ const DeveloperTasksPage = ({
 
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-xl font-semibold">
-                      {developer.name}
-                    </h2>
+                    <h2 className="text-xl font-semibold">{developer.name}</h2>
                     <Badge className="bg-primary/10 text-primary hover:bg-primary/10">
                       Developer
                     </Badge>
@@ -234,7 +244,6 @@ const DeveloperTasksPage = ({
               <Badge variant="outline" className="w-fit">
                 Project Developer
               </Badge>
-
             </div>
           </CardContent>
         </Card>
@@ -242,7 +251,6 @@ const DeveloperTasksPage = ({
 
       {/* Task Statistics */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-
         <Card>
           <CardContent className="flex items-center justify-between p-4">
             <div>
@@ -290,7 +298,6 @@ const DeveloperTasksPage = ({
             </div>
           </CardContent>
         </Card>
-
       </div>
 
       {/* Tasks Table */}
@@ -303,9 +310,7 @@ const DeveloperTasksPage = ({
             </p>
           </div>
 
-          <Badge variant="secondary">
-            {totalTasks} Tasks
-          </Badge>
+          <Badge variant="secondary">{totalTasks} Tasks</Badge>
         </CardHeader>
 
         <CardContent className="p-0">
@@ -313,17 +318,13 @@ const DeveloperTasksPage = ({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="min-w-55 pl-6">
-                    Task Details
-                  </TableHead>
+                  <TableHead className="min-w-55 pl-6">Task Details</TableHead>
                   <TableHead>Priority</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Progress</TableHead>
                   <TableHead>Start Date</TableHead>
                   <TableHead>Due Date</TableHead>
-                  <TableHead className="pr-6 text-right">
-                    Actions
-                  </TableHead>
+                  <TableHead className="pr-6 text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
 
@@ -366,24 +367,36 @@ const DeveloperTasksPage = ({
                       {/* Status */}
                       <TableCell>
                         <Select
-                          value={task.status}
-                          disabled={task.isArchived || statusIsPending}
+                          value={task.status === "in-review" ? "" : task.status}
+                          disabled={task.isArchived ||  task.status === "completed" || statusIsPending}
                           onValueChange={(value) =>
-                            handleStatusChange(task._id, value)
+                            handleStatusChange(task._id, value as TaskStatus)
                           }
                         >
                           <SelectTrigger
-                            className={`h-8 w-38.75 ${statusStyles[task.status]}`}
+                            className={`h-8 w-44 ${statusStyles[task.status] || ""}`}
                           >
-                            <SelectValue />
+                            <SelectValue
+                              placeholder={
+                                task.status === "in-review"
+                                  ? "Choose review action"
+                                  : formatLabel(task.status)
+                              }
+                            />
                           </SelectTrigger>
 
                           <SelectContent>
-                            {taskStatuses.map((status) => (
-                              <SelectItem  key={status} value={status}>
-                                {formatLabel(status)}
-                              </SelectItem>
-                            ))}
+                            {task.status === "in-review"
+                              ? reviewTaskStatuses.map((status) => (
+                                  <SelectItem key={status} value={status}>
+                                    {formatLabel(status)}
+                                  </SelectItem>
+                                ))
+                              : taskStatuses.map((status) => (
+                                  <SelectItem key={status} value={status}>
+                                    {formatLabel(status)}
+                                  </SelectItem>
+                                ))}
                           </SelectContent>
                         </Select>
                       </TableCell>
@@ -419,7 +432,6 @@ const DeveloperTasksPage = ({
                       {/* Actions */}
                       <TableCell className="pr-6">
                         <div className="flex items-center justify-end gap-2">
-
                           <Button
                             size="icon"
                             variant="outline"
@@ -441,7 +453,6 @@ const DeveloperTasksPage = ({
                           >
                             <Archive className="h-4 w-4" />
                           </Button>
-
                         </div>
                       </TableCell>
                     </TableRow>
@@ -465,7 +476,12 @@ const DeveloperTasksPage = ({
         </CardContent>
       </Card>
 
-      <TaskDialog state={state} dispatch={dispatch} workspaceId={workspaceId} organizationId={organizationId}  />
+      <TaskDialog
+        state={state}
+        dispatch={dispatch}
+        workspaceId={workspaceId}
+        organizationId={organizationId}
+      />
     </div>
   );
 };

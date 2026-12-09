@@ -4,3 +4,7 @@ export type OrganizationBugType={
      
 
 }
+
+export type BugStatus = "pending" | "accepted" | "rejected" | "resolved";
+
+export type BugSeverity = "low" | "medium" | "high" | "critical";

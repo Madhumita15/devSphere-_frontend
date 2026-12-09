@@ -1,3 +1,4 @@
+import { BugReport } from "@/typescript/interface/bug.interface";
 import { reducerInitialStateInterface } from "@/typescript/interface/reducer.interface";
 
 export const reducerInitialState: reducerInitialStateInterface = {
@@ -13,7 +14,8 @@ export const reducerInitialState: reducerInitialStateInterface = {
   openDialogById: false,
   isProjectId: null,
   isDeveloperId: null,
-  
+  selectedBug: null,
+  rejectionReason: ""
 
 };
 
@@ -32,6 +34,8 @@ export type ManageActionType =
   | { type: "SET_OPEN_DIALOG_BY_ID"; payload: boolean }
   | {type: "SET_IS_DEVELOPER_ID", payload: string | null}
   | {type: "SET_IS_PROJECT_ID", payload: string | null}
+  | {type: "SET_SELECTED_BUG", payload: BugReport | null}
+  | {type: "SET_IS_REJECTION_REASON", payload: string}
 
 
 export const manageReducer = (
@@ -62,7 +66,11 @@ export const manageReducer = (
     case "SET_IS_DEVELOPER_ID":
       return {...state, isDeveloperId: action.payload}
     case "SET_IS_PROJECT_ID":
-      return {...state, isProjectId: action.payload}                
+      return {...state, isProjectId: action.payload}
+    case "SET_SELECTED_BUG":
+      return {...state, selectedBug: action.payload}
+    case "SET_IS_REJECTION_REASON":
+      return {...state, rejectionReason: action.payload}                        
 
     default:
       return state;

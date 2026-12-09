@@ -148,9 +148,10 @@ export const useUpdateBugStatus = () => {
       projectId,
       taskId,
       status,
-      bugId
+      bugId,
+      rejectionReason
     }: UpdateBugStatusInterface) =>
-      updateBugStatus({ organizationId, workspaceId, projectId, taskId, status, bugId }),
+      updateBugStatus({ organizationId, workspaceId, projectId, taskId, status, bugId, rejectionReason }),
     onSuccess: (res, variables) => {
       toast.success(res.message);
       queryClient.invalidateQueries({
