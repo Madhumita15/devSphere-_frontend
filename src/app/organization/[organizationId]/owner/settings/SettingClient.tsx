@@ -64,6 +64,7 @@ const OrganizationSettingClient = ( { organizationId }:{ organizationId: string 
   const { state, dispatch } = useManageReducer();
   const { data: memberData } = useGetOrganizationAllMembers({organizationId, limit: 0, page: 0});
   const router = useRouter()
+  console.log("someting")
 
   const { mutateAsync: statusMutateAsync, isPending: statusIsPending } =
     useUpdateOrganizationStatus();
