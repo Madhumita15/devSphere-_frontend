@@ -6,6 +6,24 @@ export interface OrganizationMemberInterface {
   status: string;
 }
 
+
+export interface OrganizationMemberSocketInterface {
+  _id: string;
+  organizationId: string;
+  role: string;
+  status: string;
+  userId: {
+    name: string;
+    _id: string;
+    profile_image: string;
+    email: string
+
+  }
+}
+
+
+
+
 export interface getMemberByIdFunctionInterface {
   organizationId: string;
   memberId: string;

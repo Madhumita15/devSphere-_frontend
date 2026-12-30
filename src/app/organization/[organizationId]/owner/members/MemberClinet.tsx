@@ -5,7 +5,6 @@ import {
   useChangeOrganizationMemberStatus,
   useGetOrganizationAllMembers,
 } from "@/hooks/useOrganizationMemberHooks";
-import { useParams } from "next/navigation";
 import {
   Table,
   TableBody,
@@ -33,6 +32,8 @@ import {
   Mail,
   Loader2,
   UsersRound,
+  ChevronRight,
+  ChevronLeft,
 } from "lucide-react";
 import {
   changeRoleFunctionInterface,
@@ -52,7 +53,13 @@ export interface OrganizationMember {
   _id: string;
   organizationId: string;
   user: MemberUser[];
-  role: "organization-owner" | "organization-admin" | "project-manager" | "team-lead" | "developer" | "tester";
+  role:
+    | "organization-owner"
+    | "organization-admin"
+    | "project-manager"
+    | "team-lead"
+    | "developer"
+    | "tester";
   status: "active" | "inActive";
 }
 
@@ -64,7 +71,7 @@ const roles = [
   "team-lead",
 ];
 
-const MemberClient = ({ organizationId }:{ organizationId: string }) => {
+const MemberClient = ({ organizationId }: { organizationId: string }) => {
   const { mutateAsync: statusMutateAsync, isPending: statusIsPending } =
     useChangeOrganizationMemberStatus();
   const { mutateAsync: roleMutateAsync, isPending: roleIsPending } =
@@ -72,8 +79,9 @@ const MemberClient = ({ organizationId }:{ organizationId: string }) => {
   const { dispatch, state } = useManageReducer();
 
   const { data, isLoading, isError, error } =
-    useGetOrganizationAllMembers(organizationId);
-  console.log("data", data);
+    useGetOrganizationAllMembers({organizationId, limit: state.limit, page: state.page});
+    console.log("data", data)
+
 
   const members = data?.data ?? [];
 
@@ -124,7 +132,7 @@ const MemberClient = ({ organizationId }:{ organizationId: string }) => {
           <div>
             <p className="text-sm text-muted-foreground">Total Members</p>
             <h2 className="mt-1 text-2xl font-bold tabular-nums">
-              {isLoading ? "--" : members.length}
+              {isLoading ? "--" : data?.totalMember}
             </h2>
           </div>
         </div>
@@ -161,7 +169,7 @@ const MemberClient = ({ organizationId }:{ organizationId: string }) => {
             className="w-fit border-primary/30 bg-primary/10 text-primary"
           >
             <Users className="mr-1 h-3.5 w-3.5" />
-            {members.length} Members
+            {data?.totalMember} Members
           </Badge>
         </div>
 
@@ -220,7 +228,7 @@ const MemberClient = ({ organizationId }:{ organizationId: string }) => {
               </TableHeader>
 
               <TableBody>
-                {members.map((member:OrganizationMember) => {
+                {members.map((member: OrganizationMember) => {
                   const user = member.user?.[0];
                   const isActive = member.status === "active";
 
@@ -395,8 +403,25 @@ const MemberClient = ({ organizationId }:{ organizationId: string }) => {
             <p className="text-xs text-muted-foreground">
               Manage member roles and access permissions
             </p>
+            
           </div>
         )}
+
+        <div className="flex flex-row gap-1 justify-end">
+              <Button disabled={data?.currentPage === 1} className={"bg-transparent cursor-pointer"} onClick={()=> dispatch({
+                type: "SET_PAGE",
+                payload: state.page - 1
+              })}>
+                <ChevronLeft />
+              </Button>
+              <p>{data?.currentPage}</p>
+              <Button disabled={data?.currentPage === data?.totalPages} onClick={()=> dispatch({
+                type: "SET_PAGE",
+                payload: state.page + 1
+              })} className={"bg-transparent cursor-pointer"}>
+                <ChevronRight />
+              </Button>
+            </div>
       </div>
     </div>
   );

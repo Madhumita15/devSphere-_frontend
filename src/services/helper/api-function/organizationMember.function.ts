@@ -18,10 +18,12 @@ export const getOrganizationMemberShip = async (organizationId: string) => {
   }
 };
 
-export const getAllOrganizationMembers = async (organizationId: string) => {
+export const getAllOrganizationMembers = async ({organizationId, limit, page}: {organizationId:string, limit:number, page: number}) => {
   try {
     const response = await axiosInstance.get(
-      `${ENDPOINT.organization_member.getMemberShip}/${organizationId}/members`,
+      `${ENDPOINT.organization_member.getMemberShip}/${organizationId}/members`, {
+        params: {page, limit}
+      },
     );
     return response.data;
   } catch (error) {
@@ -72,6 +74,18 @@ export const changeOrganizationMembersStatus = async ({
       {
         status: status,
       },
+    );
+    return response.data;
+  } catch (error) {
+    throw getErrorMessage(error);
+  }
+};
+
+
+export const allOrganizationMembers = async ({organizationId}: {organizationId:string}) => {
+  try {
+    const response = await axiosInstance.get(
+      `${ENDPOINT.organization_member.getMemberShip}/${organizationId}/all-members`
     );
     return response.data;
   } catch (error) {

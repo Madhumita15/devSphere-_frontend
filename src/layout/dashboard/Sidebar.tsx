@@ -24,6 +24,8 @@ import {
   Bug,
   ClipboardCheck,
   BugIcon,
+  MessageCircle,
+  Bell,
 } from "lucide-react";
 
 import { useGetOrganizationMemberShip } from "@/hooks/useOrganizationMemberHooks";
@@ -38,6 +40,7 @@ import { toast } from "sonner";
 import {
   SidebarGroup,
 } from "@/typescript/interface/sidebar.interface";
+import { disconnectSocket } from "@/lib/socket";
 
 // ============================================
 // LOGO COMPONENT
@@ -268,6 +271,67 @@ const Sidebar = () => {
         },
       ],
     },
+
+    {
+      title: "ORGANIZATION COLLABORATION",
+      items: [
+        {
+          name: "Organization Chat",
+          path: `${basePath}/organization-chat`,
+          icon: MessageCircle,
+        }
+      ],
+    },
+  ];
+
+
+  const commonSeletedMenu: SidebarGroup[] = [
+    {
+      title: "MY Workspaces",
+      items: [
+        {
+          name: "My Workspaces",
+          path: `${basePath}/workspaces-member`,
+          icon: UserRound,
+        },
+      ],
+    },
+    {
+      title: "MY ACCOUNT",
+      items: [
+        {
+          name: "My Profile",
+          path: `${basePath}/profile`,
+          icon: UserRound,
+        },
+      ],
+    },
+    {
+      title: "SECURITY",
+      items: [
+        {
+          name: "Active Sessions",
+          path: `${basePath}/active-sessions`,
+          icon: MonitorSmartphone,
+        },
+        {
+          name: "Login History",
+          path: `${basePath}/sessions`,
+          icon: History,
+        },
+      ],
+    },
+
+    {
+      title: "ORGANIZATION COLLABORATION",
+      items: [
+        {
+          name: "Organization Chat",
+          path: `${basePath}/organization-chat`,
+          icon: MessageCircle,
+        }
+      ],
+    },
   ];
 
   // ============================================
@@ -309,7 +373,7 @@ const Sidebar = () => {
           icon: Settings,
         },
       ],
-    },
+    }
   ];
 
   // ============================================
@@ -347,6 +411,7 @@ const Sidebar = () => {
         },
       ],
     },
+    
   ];
 
   // ============================================
@@ -400,22 +465,22 @@ const Sidebar = () => {
         }
       ]
     
-    }
-    // {
-    //   title: "COLLABORATION",
-    //   items: [
-    //     {
-    //       name: "Project Chat",
-    //       path: `${workspaceBasePath}/team-lead/chat`,
-    //       icon: MessageCircle,
-    //     },
-    //     {
-    //       name: "Notifications",
-    //       path: `${workspaceBasePath}/team-lead/notifications`,
-    //       icon: Bell,
-    //     },
-    //   ],
-    // },
+    },
+    {
+      title: "COLLABORATION",
+      items: [
+        {
+          name: "Project Chat",
+          path: `${basePath}/organization-chat`,
+          icon: MessageCircle,
+        },
+        {
+          name: "Notifications",
+          path: `${workspaceBasePath}/team-lead/notifications`,
+          icon: Bell,
+        },
+      ],
+    },
   ];
 
   // ============================================
@@ -448,21 +513,21 @@ const Sidebar = () => {
         },
       ],
     },
-    // {
-    //   title: "COLLABORATION",
-    //   items: [
-    //     {
-    //       name: "Project Chat",
-    //       path: `${workspaceBasePath}/developer/chat`,
-    //       icon: MessageCircle,
-    //     },
-    //     {
-    //       name: "Notifications",
-    //       path: `${workspaceBasePath}/developer/notifications`,
-    //       icon: Bell,
-    //     },
-    //   ],
-    // },
+    {
+      title: "COLLABORATION",
+      items: [
+        {
+          name: "Project Chat",
+          path: `${workspaceBasePath}/developer/chat`,
+          icon: MessageCircle,
+        },
+        {
+          name: "Notifications",
+          path: `${workspaceBasePath}/developer/notifications`,
+          icon: Bell,
+        },
+      ],
+    },
   ];
 
   // ============================================
@@ -495,21 +560,21 @@ const Sidebar = () => {
         }
       ],
     },
-    // {
-    //   title: "COLLABORATION",
-    //   items: [
-    //     {
-    //       name: "Project Chat",
-    //       path: `${workspaceBasePath}/tester/chat`,
-    //       icon: MessageCircle,
-    //     },
-    //     {
-    //       name: "Notifications",
-    //       path: `${workspaceBasePath}/tester/notifications`,
-    //       icon: Bell,
-    //     },
-    //   ],
-    // },
+    {
+      title: "COLLABORATION",
+      items: [
+        {
+          name: "Project Chat",
+          path: `${workspaceBasePath}/tester/chat`,
+          icon: MessageCircle,
+        },
+        {
+          name: "Notifications",
+          path: `${workspaceBasePath}/tester/notifications`,
+          icon: Bell,
+        },
+      ],
+    },
   ];
 
   // ============================================
@@ -562,21 +627,21 @@ const Sidebar = () => {
     //     },
     //   ],
     // },
-    // {
-    //   title: "COLLABORATION",
-    //   items: [
-    //     {
-    //       name: "Project Chat",
-    //       path: `${workspaceBasePath}/project-manager/chat`,
-    //       icon: MessageCircle,
-    //     },
-    //     {
-    //       name: "Notifications",
-    //       path: `${workspaceBasePath}/project-manager/notifications`,
-    //       icon: Bell,
-    //     },
-    //   ],
-    // },
+    {
+      title: "COLLABORATION",
+      items: [
+        {
+          name: "Project Chat",
+          path: `${workspaceBasePath}/project-manager/chat`,
+          icon: MessageCircle,
+        },
+        {
+          name: "Notifications",
+          path: `${workspaceBasePath}/project-manager/notifications`,
+          icon: Bell,
+        },
+      ],
+    },
   ];
 
   // ============================================
@@ -625,8 +690,8 @@ const Sidebar = () => {
   // If a regular member has not selected a workspace,
   // show only their account and security menu.
   const navigation = role
-    ? roleMenus[role] ?? commonMenu
-    : commonMenu;
+    ? roleMenus[role] ?? commonSeletedMenu
+    : commonSeletedMenu;
 
   // ============================================
   // DASHBOARD PATH
@@ -647,6 +712,7 @@ const Sidebar = () => {
 
   const handleLogout = async () => {
     try {
+      disconnectSocket()
       await dispatch(logout()).unwrap();
 
       router.push("/login");

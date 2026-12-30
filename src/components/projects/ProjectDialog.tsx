@@ -13,7 +13,6 @@ import {
 import { organizationProjectInputData } from "@/services/json/inputData/OrganizationProject.input";
 import { organizationProjectCreationSchema } from "@/services/validation/OrganizationProject.validation";
 import {
-  OrganizationProjectInputType,
   OrganizationProjectType,
 } from "@/typescript/types/project.type";
 

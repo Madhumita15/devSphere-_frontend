@@ -33,6 +33,8 @@ import { easeOut, motion, useReducedMotion } from "framer-motion";
 import { useAppDispatch } from "@/services/helper/redux";
 import { useAppSeletor } from "@/services/helper/redux";
 import { logout } from "@/store/slices/auth.slice";
+import { disconnectSocket } from "@/lib/socket";
+import Image from "next/image";
 
 const workflow = [
   {
@@ -291,6 +293,7 @@ export default function Home() {
 
   const handleLogout = async () => {
     try {
+      disconnectSocket()
       await dispatch(logout()).unwrap();
       router.replace("/login");
     } catch (error) {
@@ -386,10 +389,10 @@ export default function Home() {
             className="relative mx-auto w-full max-w-xl"
           >
             <div className="pointer-events-none absolute -right-3 -top-8 z-20 hidden w-36 rotate-6 overflow-hidden rounded-2xl border-4 border-background shadow-2xl sm:block">
-              <img src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=500&auto=format&fit=crop&q=85" alt="Team collaborating" className="h-28 w-full object-cover" />
+              <Image width={100} height={100} src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=500&auto=format&fit=crop&q=85" alt="Team collaborating" className="h-28 w-full object-cover" />
             </div>
             <div className="pointer-events-none absolute -bottom-9 -left-5 z-20 hidden w-40 -rotate-6 overflow-hidden rounded-2xl border-4 border-background shadow-2xl sm:block">
-              <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?w=500&auto=format&fit=crop&q=85" alt="Team planning a project" className="h-28 w-full object-cover" />
+              <Image width={100} height={100} src="https://images.unsplash.com/photo-1552664730-d307ca884978?w=500&auto=format&fit=crop&q=85" alt="Team planning a project" className="h-28 w-full object-cover" />
             </div>
             <div className="absolute -inset-5 rounded-[2rem] bg-gradient-to-br from-indigo-500/20 to-purple-500/20 blur-2xl" />
 
