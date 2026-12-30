@@ -69,7 +69,7 @@ const WorkspaceIdClient = ({id, organizationId}: WorkspaceIdProps) => {
     });
   
 
-  const { data: membersData } = useGetOrganizationAllMembers(organizationId);
+  const { data: membersData } = useGetOrganizationAllMembers({organizationId, page: 0, limit: 0});
   const filteredMember = membersData?.data?.filter(
     (member:OrganizationMember) =>
       member.role !== "organization-admin" && member.status !== "inActive",

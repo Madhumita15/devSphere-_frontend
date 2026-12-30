@@ -62,7 +62,7 @@ export interface OrganizationMember {
 
 const OrganizationSettingClient = ( { organizationId }:{ organizationId: string }) => {
   const { state, dispatch } = useManageReducer();
-  const { data: memberData } = useGetOrganizationAllMembers(organizationId);
+  const { data: memberData } = useGetOrganizationAllMembers({organizationId, limit: 0, page: 0});
   const router = useRouter()
 
   const { mutateAsync: statusMutateAsync, isPending: statusIsPending } =
